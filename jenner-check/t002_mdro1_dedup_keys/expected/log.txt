@@ -1,0 +1,147 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* From MDRO1_Master_Patient_List_Redacted.sas: the %DeDup macro, unchanged.
+5             The XDRO/INEDSS key tables the original builds with %AddKeys (not in the repo) are replaced by small inline tables. */
+6
+7          data NoDup_XDRO_Keys;
+8          	length Last_Name_Recode First_Name_Recode $12 Key1 Key2 $24;
+9          	input Last_Name_Recode $ First_Name_Recode $ DOB :mmddyy10. Key1 $ Key2 $;
+10         	format DOB mmddyy10.;
+11         	Last_Name=Last_Name_Recode; First_Name=First_Name_Recode;
+12         	datalines;
+18         ;
+19         run;
+
+NOTE: The data set WORK.NODUP_XDRO_KEYS has 5 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+20
+21         data NoDup_INEDSS_Keys;
+22         	length Last_Name_Recode First_Name_Recode $12 Key1 Key2 $24;
+23         	input Last_Name_Recode $ First_Name_Recode $ DOB :mmddyy10. Key1 $ Key2 $;
+24         	format DOB mmddyy10.;
+25         	Last_Name=Last_Name_Recode; First_Name=First_Name_Recode;
+26         	datalines;
+31         ;
+32         run;
+
+NOTE: The data set WORK.NODUP_INEDSS_KEYS has 4 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+33
+34         %macro DeDup(Key=);
+35         %let DataList= XDRO INEDSS;
+36
+37         %let count=%sysfunc(countw("&DataList")); /*Loop over list of Datasets*/
+38         	%do i = 1 %to &count;
+39         		%let DataName=%scan(&DataList,&i);
+40
+41         /* de-duplicate each :Keys dataset by each Key */
+42         proc sort data=NoDup_&DataName._Keys nodupkey out=NoDup_&DataName._&Key. dupout=Dupe_&DataName._&key.;
+43         by &Key.;
+44         run;
+45
+46         /* Sort again to prepare for merging */
+47         proc sort data=NoDup_&DataName._&Key.;
+48         by Last_Name_Recode First_Name_Recode DOB;
+49         run;
+50         	%end;
+51
+52         %mend DeDup;
+53         %DeDup(Key=Key1);
+NOTE: There were 5 observations read from the data set WORK.NODUP_XDRO_KEYS.
+NOTE: 1 duplicate observations were output to DUPOUT dataset.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.NODUP_XDRO_KEY1 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_XDRO_KEY1.
+NOTE: The data set WORK.NODUP_XDRO_KEY1 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_INEDSS_KEYS.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.NODUP_INEDSS_KEY1 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_INEDSS_KEY1.
+NOTE: The data set WORK.NODUP_INEDSS_KEY1 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+54         %DeDup(Key=Key2);
+NOTE: There were 5 observations read from the data set WORK.NODUP_XDRO_KEYS.
+NOTE: 1 duplicate observations were output to DUPOUT dataset.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.NODUP_XDRO_KEY2 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_XDRO_KEY2.
+NOTE: The data set WORK.NODUP_XDRO_KEY2 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_INEDSS_KEYS.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.NODUP_INEDSS_KEY2 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_INEDSS_KEY2.
+NOTE: The data set WORK.NODUP_INEDSS_KEY2 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+55
+56         proc print data=NoDup_XDRO_Key1 noobs; var Last_Name_Recode First_Name_Recode DOB Key1; run;
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_XDRO_KEY1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+57         proc print data=Dupe_XDRO_Key1 noobs; var Last_Name_Recode First_Name_Recode DOB Key1; run;
+
+NOTE: There were 1 observations read from the data set WORK.DUPE_XDRO_KEY1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+58         proc print data=NoDup_INEDSS_Key2 noobs; var Last_Name_Recode First_Name_Recode DOB Key2; run;
+
+NOTE: There were 4 observations read from the data set WORK.NODUP_INEDSS_KEY2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

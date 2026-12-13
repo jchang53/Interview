@@ -1,0 +1,15 @@
+                                                   The Jenner System               06:40 Sunday, December 13, 2026     1
+
+                       Outlier  % Changed                                                                     Extreme
+  Outcome Cohort Sites Changes    (Sites) Avg Low High NA Avg:High Avg:Low High:Avg Low:Avg High:Low Low:High Changes
+
+     1    AllPt    4      3       75.00%   1   1    2   0     1       0        0       0        1        1       2
+     2    Blt      4      2       50.00%   2   1    1   0     0       1        0       1        0        0       0
+
+                                                   The Jenner System               06:40 Sunday, December 13, 2026     2
+
+                              Outcome    Cohort           Avg          High           Low
+
+                                 1       AllPt        25.00%        50.00%        25.00%
+                                 2       Blt          50.00%        25.00%        25.00%
+
