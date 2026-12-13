@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-13T06:45:00Z",
+  "_captured_run_id": "r_990b05e244874dd6b10891666215bb2a",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.OUTCOMES_IN has 10 observations and 7 variables.",
+    "NOTE: The data set WORK.OUTLIERSTATUS has 10 observations and 8 variables.",
+    "NOTE: The data set WORK.OUTLIERSTATUS has 10 observations and 8 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

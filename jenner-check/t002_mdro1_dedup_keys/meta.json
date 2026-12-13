@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_mdro1_dedup_keys",
+  "source_file": "MDRO1_Master_Patient_List_Redacted.sas",
+  "source_blob_sha": "c0fc98406fe609cbfc6d0aabf7fa08e57c22e68a",
+  "source_commit": "0675f8e9bfb4e3f0f2ff66e80f2e7cec5aa95093",
+  "notes": "The %DeDup macro called for Key1 and Key2 on small inline XDRO/INEDSS key tables instead of the %AddKeys output."
+}

@@ -1,0 +1,117 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* From M01_Report_Summary_Redacted.sas: outlier status and outlier-change tables.
+5             The Outcomes table the original reads from disk is replaced by a small inline table. */
+6          %let Previous = 22;
+7          %let Current  = 23;
+8
+9          data Outcomes_In;
+10         	input TQIPID $ Cohort $ Outcome ORPrev ORCur HLFlagPrev $ HLFlagCur $;
+11         	rename ORPrev=OR&Previous. ORCur=OR&Current. HLFlagPrev=HLFlag&Previous. HLFlagCur=HLFlag&Current.;
+12         	datalines;
+23         ;
+24         run;
+
+NOTE: The data set WORK.OUTCOMES_IN has 10 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+25
+26         data OutlierStatus(keep=TQIPID Cohort Outcome OutlierChange HLFlag&Previous. HLFlag&Current.
+27                                 HLFlag&Previous.  HLFlag&Current. OR&Previous. OR&Current. );
+28             length HLFlag&Previous HLFlag&Current $12;
+29         	set Outcomes_In;
+30
+31         	if OR&Previous. IN (., .N)	then HLFlag&Previous	= 'NA'; else
+32         	if HLFlag&Previous.	='' 	then HLFlag&Previous	= 'Avg';
+33
+34         	if OR&Current. IN (., .N) 	then HLFlag&Current		= 'NA'; else
+35         	if HLFlag&Current.	='' 	then HLFlag&Current		= 'Avg';
+36         	OutlierChange=compress(cat(HLFlag&Previous.,':',HLFlag&Current.));
+37             proc sort; by Outcome Cohort TQIPID;
+
+NOTE: There were 10 observations read from the data set WORK.OUTCOMES_IN.
+NOTE: The data set WORK.OUTLIERSTATUS has 10 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+38         run;
+NOTE: There were 10 observations read from the data set WORK.OUTLIERSTATUS.
+NOTE: The data set WORK.OUTLIERSTATUS has 10 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39
+40         proc sql ;
+41         	create table OutlierChanges as
+42         	select Outcome, Cohort, count(*) 		as n 'Sites',
+43         		sum(OutlierChange IN (	'Avg:High','Avg:Low','High:Avg','Low:Avg','High:Low','Low:High')) as Changes 'Outlier Changes',
+44         		calculated Changes/count(*) 					as ChangedSitePercent '% Changed (Sites)' format=percent10.2,
+45         		sum(HLFlag&Current.='Avg') 						as Avg,
+46         		sum(HLFlag&Current.='Low') 						as Low,
+47         		sum(HLFlag&Current.='High') 					as High,
+48         		sum(HLFlag&Current.='NA')						as NA,
+49         		sum(OutlierChange= 'Avg:High')	 				as AvgHigh  	'Avg:High',
+50         		sum(OutlierChange= 'Avg:Low') 	 				as AvgLow   	'Avg:Low',
+51         		sum(OutlierChange='High:Avg')					as HighAvg 		'High:Avg',
+52         		sum(OutlierChange= 'Low:Avg')					as LowAvg   	'Low:Avg',
+53         		sum(OutlierChange='High:Low')	 				as HighLow 		'High:Low',
+54         		sum(OutlierChange= 'Low:High')					as LowHigh  	'Low:High',
+55         		sum(OutlierCHange IN ('Low:High','High:Low')) 	as Extreme		'Extreme Changes'
+56         	from OutlierStatus
+57         	where 	OR&Previous. is not missing AND
+58         			OR&Current.  is not missing
+59         	group by Outcome, Cohort
+60         	order by Outcome,Cohort
+61         ;
+62         quit;
+NOTE: Table WORK.OUTLIERCHANGES created, with 2 rows and 16 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+63
+64         proc sql ;
+65         	create table OutlierPercent as
+66         	select Outcome, Cohort 'Cohort',
+67         		sum(HLFlag&Current ='Avg')		/ sum(HLFlag&Current. IN ('Avg' 'High' 'Low'))  as Avg 		format=percent10.2,
+68         		sum(HLFlag&Current ='High')		/ sum(HLFlag&Current. IN ('Avg' 'High' 'Low'))  as High 	format=percent10.2,
+69         		sum(HLFlag&Current ='Low')		/ sum(HLFlag&Current. IN ('Avg' 'High' 'Low'))  as Low		format=percent10.2
+70         	from OutlierStatus
+71         	where OR&Current is not null
+72         	group by  Outcome, Cohort
+73         	order by Outcome, Cohort
+74         ;
+75         quit;
+NOTE: Table WORK.OUTLIERPERCENT created, with 2 rows and 5 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+76
+77         proc print data=OutlierChanges label noobs; run;
+
+NOTE: There were 2 observations read from the data set WORK.OUTLIERCHANGES.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+78         proc print data=OutlierPercent label noobs; run;
+
+NOTE: There were 2 observations read from the data set WORK.OUTLIERPERCENT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_m01_outlier_status",
+  "source_file": "M01_Report_Summary_Redacted.sas",
+  "source_blob_sha": "6020c5e7bac952746739782e2ca795bdf7423bfb",
+  "source_commit": "0675f8e9bfb4e3f0f2ff66e80f2e7cec5aa95093",
+  "notes": "Outlier status data step plus OutlierChanges/OutlierPercent PROC SQL summaries, run on an inline 10-row Outcomes table instead of the on-disk one."
+}
